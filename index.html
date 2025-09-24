@@ -1,0 +1,394 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Photosynthesis Quiz</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;700&display=swap" rel="stylesheet">
+    <style>
+        body {
+            font-family: 'Inter', sans-serif;
+            background-color: #f0fdf4; /* A very light green for background */
+        }
+        .quiz-container {
+            transition: opacity 0.5s ease-in-out;
+        }
+        .answer-btn {
+            transition: background-color 0.3s, transform 0.2s;
+        }
+        .answer-btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 4px 6px -1px rgb(0 0 0 / 0.1), 0 2px 4px -2px rgb(0 0 0 / 0.1);
+        }
+        .correct {
+            background-color: #22c55e !important; /* Green-500 */
+            color: white;
+            border-color: #16a34a;
+        }
+        .incorrect {
+            background-color: #ef4444 !important; /* Red-500 */
+            color: white;
+            border-color: #dc2626;
+        }
+        .hidden {
+            display: none;
+        }
+    </style>
+</head>
+<body class="bg-green-50 text-gray-800 flex items-center justify-center min-h-screen p-4">
+
+    <div class="w-full max-w-2xl mx-auto">
+        <!-- Quiz Container -->
+        <div id="quiz-container" class="bg-white rounded-2xl shadow-xl p-6 md:p-8 quiz-container">
+
+            <!-- Start Screen -->
+            <div id="start-screen">
+                <div class="text-center">
+                    <svg xmlns="http://www.w3.org/2000/svg" class="h-16 w-16 text-green-500 mx-auto mb-4" viewBox="0 0 20 20" fill="currentColor">
+                        <path fill-rule="evenodd" d="M10 18a8 8 0 100-16 8 8 0 000 16zM8.707 7.293a1 1 0 00-1.414 1.414L8.586 10l-1.293 1.293a1 1 0 101.414 1.414L10 11.414l1.293 1.293a1 1 0 001.414-1.414L11.414 10l1.293-1.293a1 1 0 00-1.414-1.414L10 8.586 8.707 7.293z" clip-rule="evenodd" />
+                        <path d="M10 2a1 1 0 011 1v1a1 1 0 11-2 0V3a1 1 0 011-1zM4.225 5.636a1 1 0 011.414-1.414l.707.707a1 1 0 01-1.414 1.414l-.707-.707zM14.364 4.222a1 1 0 011.414 1.414l-.707.707a1 1 0 11-1.414-1.414l.707-.707zM17 10a1 1 0 01-1 1h-1a1 1 0 110-2h1a1 1 0 011 1zM5 10a1 1 0 01-1 1H3a1 1 0 110-2h1a1 1 0 011 1z" />
+                    </svg>
+                    <h1 class="text-3xl md:text-4xl font-bold text-green-800 mb-2">Photosynthesis Quiz</h1>
+                    <p class="text-gray-600 mb-8">Test your knowledge on how plants make their food!</p>
+                    <button id="start-btn" class="w-full sm:w-auto bg-green-500 hover:bg-green-600 text-white font-bold py-3 px-8 rounded-lg text-lg shadow-md transition-all duration-300">Start Quiz</button>
+                </div>
+            </div>
+
+            <!-- Quiz Screen -->
+            <div id="quiz-screen" class="hidden">
+                <div class="mb-6">
+                    <div class="flex justify-between items-center mb-2">
+                        <span id="question-counter" class="text-sm font-medium text-gray-500"></span>
+                        <span class="text-sm font-medium text-gray-500">Dr. Binocs Photosynthesis Quiz</span>
+                    </div>
+                    <div class="w-full bg-gray-200 rounded-full h-2.5">
+                        <div id="progress-bar" class="bg-green-500 h-2.5 rounded-full transition-all duration-500 ease-out"></div>
+                    </div>
+                </div>
+
+                <h2 id="question-text" class="text-xl md:text-2xl font-bold mb-6 text-gray-900">Question text goes here...</h2>
+                <div id="answer-buttons" class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                    <!-- Answer buttons will be inserted here by JavaScript -->
+                </div>
+                <div class="mt-8 text-right">
+                    <button id="next-btn" class="bg-gray-800 hover:bg-gray-900 text-white font-bold py-2 px-6 rounded-lg hidden">Next &rarr;</button>
+                </div>
+            </div>
+
+            <!-- Result Screen -->
+            <div id="result-screen" class="hidden">
+                 <div class="text-center">
+                    <h1 class="text-3xl font-bold text-green-800 mb-4">Quiz Complete!</h1>
+                    <p id="score-text" class="text-xl text-gray-700 mb-6">You scored 0 out of 20</p>
+                    <div id="score-visual" class="w-32 h-32 mx-auto rounded-full flex items-center justify-center text-3xl font-bold mb-8">
+                       <span id="final-score">0</span>/<span class="text-xl">20</span>
+                    </div>
+                    <button id="restart-btn" class="w-full sm:w-auto bg-green-500 hover:bg-green-600 text-white font-bold py-3 px-8 rounded-lg text-lg shadow-md transition-all duration-300">Try Again</button>
+                </div>
+            </div>
+
+        </div>
+    </div>
+
+    <script>
+        const questions = [
+            // Q1-5: Knowledge/Fact
+            {
+                question: "What is the primary purpose of photosynthesis?",
+                answers: [
+                    { text: "For the plant to produce its own food", correct: true },
+                    { text: "To release water vapor into the air", correct: false },
+                    { text: "To absorb nutrients from the soil", correct: false },
+                    { text: "To make the leaves turn green", correct: false }
+                ]
+            },
+            {
+                question: "Which three ingredients are essential for photosynthesis to occur?",
+                answers: [
+                    { text: "Sunlight, Oxygen, and Soil", correct: false },
+                    { text: "Water, Soil, and Oxygen", correct: false },
+                    { text: "Sunlight, Carbon Dioxide, and Water", correct: true },
+                    { text: "Carbon Dioxide, Sugar, and Sunlight", correct: false }
+                ]
+            },
+            {
+                question: "What is the name of the green pigment in leaves that captures sunlight?",
+                answers: [
+                    { text: "Stomata", correct: false },
+                    { text: "Chlorophyll", correct: true },
+                    { text: "Glucose", correct: false },
+                    { text: "Chloroplast", correct: false }
+                ]
+            },
+            {
+                question: "What are the two main products of photosynthesis?",
+                answers: [
+                    { text: "Carbon Dioxide and Water", correct: false },
+                    { text: "Sunlight and Chlorophyll", correct: false },
+                    { text: "Glucose and Oxygen", correct: true },
+                    { text: "Water and Oxygen", correct: false }
+                ]
+            },
+            {
+                question: "How do plants obtain carbon dioxide from the atmosphere?",
+                answers: [
+                    { text: "Through their roots", correct: false },
+                    { text: "Through tiny pores on the leaves called stomata", correct: true },
+                    { text: "By absorbing it through their stems", correct: false },
+                    { text: "By converting oxygen into carbon dioxide", correct: false }
+                ]
+            },
+            // Q6-10: True/False
+            {
+                question: "True or False: Photosynthesis can only happen during the day.",
+                answers: [
+                    { text: "True", correct: true },
+                    { text: "False", correct: false }
+                ]
+            },
+            {
+                question: "True or False: Animals and humans benefit from the oxygen produced during photosynthesis.",
+                answers: [
+                    { text: "True", correct: true },
+                    { text: "False", correct: false }
+                ]
+            },
+            {
+                question: "True or False: Glucose is a type of salt that plants store for energy.",
+                answers: [
+                    { text: "True", correct: false },
+                    { text: "False", correct: true }
+                ]
+            },
+            {
+                question: "True or False: All parts of a plant can perform photosynthesis.",
+                answers: [
+                    { text: "True", correct: false },
+                    { text: "False", correct: true }
+                ]
+            },
+            {
+                question: "True or False: Plants take in water for photosynthesis through their leaves.",
+                answers: [
+                    { text: "True", correct: false },
+                    { text: "False", correct: true }
+                ]
+            },
+            // Q11-15: Matching (as MCQs)
+            {
+                question: "Which term matches this definition: 'The process plants use to make their own food'?",
+                answers: [
+                    { text: "Respiration", correct: false },
+                    { text: "Transpiration", correct: false },
+                    { text: "Photosynthesis", correct: true },
+                    { text: "Germination", correct: false }
+                ]
+            },
+            {
+                question: "Which term matches this definition: 'The tiny pores on a leaf that take in carbon dioxide'?",
+                answers: [
+                    { text: "Chloroplasts", correct: false },
+                    { text: "Stomata", correct: true },
+                    { text: "Roots", correct: false },
+                    { text: "Veins", correct: false }
+                ]
+            },
+            {
+                question: "Which term matches this definition: 'The type of sugar produced by the plant for energy'?",
+                answers: [
+                    { text: "Oxygen", correct: false },
+                    { text: "Sunlight", correct: false },
+                    { text: "Chlorophyll", correct: false },
+                    { text: "Glucose", correct: true }
+                ]
+            },
+            {
+                question: "Which term matches this definition: 'The part of the plant cell where photosynthesis takes place'?",
+                answers: [
+                    { text: "Nucleus", correct: false },
+                    { text: "Chloroplast", correct: true },
+                    { text: "Cell Wall", correct: false },
+                    { text: "Vacuole", correct: false }
+                ]
+            },
+            {
+                question: "Which term matches this definition: 'The source of energy that powers photosynthesis'?",
+                answers: [
+                    { text: "Water", correct: false },
+                    { text: "Carbon Dioxide", correct: false },
+                    { text: "Soil", correct: false },
+                    { text: "Sunlight", correct: true }
+                ]
+            },
+            // Q16-20: Analytical/Contextual
+            {
+                question: "Why do the leaves of most plants appear green to our eyes?",
+                answers: [
+                    { text: "Because chlorophyll absorbs green light.", correct: false },
+                    { text: "Because the plant's food (glucose) is green.", correct: false },
+                    { text: "Because chlorophyll reflects green light.", correct: true },
+                    { text: "Because the plant's cells are filled with green water.", correct: false }
+                ]
+            },
+            {
+                question: "A healthy plant is moved from a sunny window to a dark closet. What is most likely to happen to the plant over the next few weeks?",
+                answers: [
+                    { text: "It will grow faster because it can rest.", correct: false },
+                    { text: "It will stop producing glucose and its leaves may turn yellow.", correct: true },
+                    { text: "It will start producing its own light.", correct: false },
+                    { text: "It will consume more carbon dioxide than before.", correct: false }
+                ]
+            },
+            {
+                question: "How is the process of photosynthesis vital for the survival of a primary consumer, like a rabbit?",
+                answers: [
+                    { text: "Rabbits breathe in the carbon dioxide that plants release.", correct: false },
+                    { text: "Photosynthesis creates the soil that rabbits live in.", correct: false },
+                    { text: "Photosynthesis provides the energy (plants) that the rabbit eats.", correct: true },
+                    { text: "Rabbits use sunlight to make their own food.", correct: false }
+                ]
+            },
+            {
+                question: "If the stomata on a plant's leaves were to become blocked, which part of photosynthesis would be directly prevented?",
+                answers: [
+                    { text: "The absorption of sunlight", correct: false },
+                    { text: "The intake of carbon dioxide", correct: true },
+                    { text: "The absorption of water from the soil", correct: false },
+                    { text: "The production of chlorophyll", correct: false }
+                ]
+            },
+            {
+                question: "Why is photosynthesis often called the most important chemical process on Earth?",
+                answers: [
+                    { text: "Because it is the only process that uses water.", correct: false },
+                    { text: "Because it is the only way to create green pigments.", correct: false },
+                    { text: "Because it converts light into a different color.", correct: false },
+                    { text: "Because it supports most life by producing food and oxygen.", correct: true }
+                ]
+            }
+        ];
+
+        const startButton = document.getElementById('start-btn');
+        const nextButton = document.getElementById('next-btn');
+        const restartButton = document.getElementById('restart-btn');
+        
+        const startScreen = document.getElementById('start-screen');
+        const quizScreen = document.getElementById('quiz-screen');
+        const resultScreen = document.getElementById('result-screen');
+        
+        const questionTextElement = document.getElementById('question-text');
+        const answerButtonsElement = document.getElementById('answer-buttons');
+        const questionCounterElement = document.getElementById('question-counter');
+        const progressBarElement = document.getElementById('progress-bar');
+        const scoreTextElement = document.getElementById('score-text');
+        const finalScoreElement = document.getElementById('final-score');
+        const scoreVisualElement = document.getElementById('score-visual');
+
+        let shuffledQuestions, currentQuestionIndex;
+        let score = 0;
+
+        startButton.addEventListener('click', startQuiz);
+        nextButton.addEventListener('click', () => {
+            currentQuestionIndex++;
+            setNextQuestion();
+        });
+        restartButton.addEventListener('click', startQuiz);
+
+        function startQuiz() {
+            score = 0;
+            shuffledQuestions = questions.sort(() => Math.random() - 0.5);
+            currentQuestionIndex = 0;
+            
+            startScreen.classList.add('hidden');
+            resultScreen.classList.add('hidden');
+            quizScreen.classList.remove('hidden');
+
+            setNextQuestion();
+        }
+
+        function setNextQuestion() {
+            resetState();
+            if (shuffledQuestions.length > currentQuestionIndex) {
+                showQuestion(shuffledQuestions[currentQuestionIndex]);
+            } else {
+                showResults();
+            }
+        }
+
+        function showQuestion(question) {
+            questionTextElement.innerText = question.question;
+            questionCounterElement.innerText = `Question ${currentQuestionIndex + 1} of ${questions.length}`;
+            progressBarElement.style.width = `${((currentQuestionIndex + 1) / questions.length) * 100}%`;
+
+            question.answers.forEach(answer => {
+                const button = document.createElement('button');
+                button.innerText = answer.text;
+                button.classList.add('answer-btn', 'w-full', 'p-4', 'border-2', 'rounded-lg', 'text-left', 'hover:bg-green-100', 'focus:outline-none', 'focus:ring-2', 'focus:ring-green-400');
+                if (answer.correct) {
+                    button.dataset.correct = answer.correct;
+                }
+                button.addEventListener('click', selectAnswer);
+                answerButtonsElement.appendChild(button);
+            });
+        }
+
+        function resetState() {
+            nextButton.classList.add('hidden');
+            while (answerButtonsElement.firstChild) {
+                answerButtonsElement.removeChild(answerButtonsElement.firstChild);
+            }
+        }
+
+        function selectAnswer(e) {
+            const selectedButton = e.target;
+            const correct = selectedButton.dataset.correct === 'true';
+            
+            if (correct) {
+                score++;
+            }
+            
+            Array.from(answerButtonsElement.children).forEach(button => {
+                setStatusClass(button, button.dataset.correct === 'true');
+                button.disabled = true; // disable buttons after selection
+            });
+
+            if (shuffledQuestions.length > currentQuestionIndex + 1) {
+                nextButton.classList.remove('hidden');
+            } else {
+                // This is the last question, show results button
+                nextButton.innerText = "Show Results";
+                nextButton.classList.remove('hidden');
+            }
+        }
+        
+        function setStatusClass(element, correct) {
+            if (correct) {
+                element.classList.add('correct');
+            } else {
+                element.classList.add('incorrect');
+            }
+        }
+
+        function showResults() {
+            quizScreen.classList.add('hidden');
+            resultScreen.classList.remove('hidden');
+            
+            scoreTextElement.innerText = `You scored ${score} out of ${questions.length}`;
+            finalScoreElement.innerText = score;
+            
+            const scorePercentage = (score / questions.length) * 100;
+            if (scorePercentage >= 80) {
+                scoreVisualElement.className = 'w-32 h-32 mx-auto rounded-full flex items-center justify-center text-3xl font-bold mb-8 bg-green-100 text-green-700 border-4 border-green-300';
+            } else if (scorePercentage >= 50) {
+                 scoreVisualElement.className = 'w-32 h-32 mx-auto rounded-full flex items-center justify-center text-3xl font-bold mb-8 bg-yellow-100 text-yellow-700 border-4 border-yellow-300';
+            } else {
+                 scoreVisualElement.className = 'w-32 h-32 mx-auto rounded-full flex items-center justify-center text-3xl font-bold mb-8 bg-red-100 text-red-700 border-4 border-red-300';
+            }
+        }
+    </script>
+
+</body>
+</html>
